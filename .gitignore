@@ -1,0 +1,5 @@
+# Local backup of the original repos (contains a leaked credential, never publish)
+.original-history/
+
+.DS_Store
+.env
