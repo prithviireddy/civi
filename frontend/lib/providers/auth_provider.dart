@@ -53,6 +53,7 @@ class AuthProvider extends ChangeNotifier {
     required String password,
     String? fullName,
     String role = 'citizen',
+    String? staffCode,
   }) async {
     _isLoading = true;
     _error = null;
@@ -64,13 +65,14 @@ class AuthProvider extends ChangeNotifier {
         password: password,
         fullName: fullName,
         role: role,
+        staffCode: staffCode,
       );
       // Auto-login after registration
       await _authService.login(email: email, password: password);
       _user = await _authService.getMe();
       _error = null;
     } catch (e) {
-      _error = e.toString().replaceFirst('Exception: ', '');
+      _error = friendlyError(e);
     }
 
     _isLoading = false;
@@ -90,7 +92,7 @@ class AuthProvider extends ChangeNotifier {
       _user = await _authService.getMe();
       _error = null;
     } catch (e) {
-      _error = e.toString().replaceFirst('Exception: ', '');
+      _error = friendlyError(e);
     }
 
     _isLoading = false;

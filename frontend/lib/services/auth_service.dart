@@ -36,19 +36,20 @@ class AuthService {
     required String password,
     String? fullName,
     String role = 'citizen',
+    String? staffCode,
   }) async {
     final response = await _api.post(ApiConfig.register, body: {
       'email': email,
       'password': password,
       if (fullName != null && fullName.isNotEmpty) 'full_name': fullName,
       'role': role,
+      'staff_code': ?staffCode,
     });
 
     if (response.statusCode == 201) {
       return User.fromJson(jsonDecode(response.body));
     } else {
-      final error = jsonDecode(response.body);
-      throw Exception(error['detail'] ?? 'Registration failed');
+      throw ApiException.from(response.body, 'We could not create your account');
     }
   }
 
@@ -69,8 +70,7 @@ class AuthService {
       await saveToken(token);
       return token;
     } else {
-      final error = jsonDecode(response.body);
-      throw Exception(error['detail'] ?? 'Login failed');
+      throw ApiException.from(response.body, 'We could not log you in');
     }
   }
 

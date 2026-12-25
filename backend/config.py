@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     #  - bcrypt (preferred for many deployments, requires bcrypt wheel)
     HASHING_SCHEME: str = "pbkdf2_sha256"
 
+    # Needed to sign up as an admin or authority. Staff sign-up is off while empty.
+    STAFF_SIGNUP_CODE: str = ""
+
     # API Configuration
     API_URL: str = "http://localhost:8000"
 
@@ -23,6 +26,7 @@ class Settings(BaseSettings):
 
     class Config:
         env_file = ".env"
+        extra = "ignore"  # .env also holds settings this class does not use
 
 
 settings = Settings()

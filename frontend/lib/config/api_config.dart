@@ -1,6 +1,7 @@
 class ApiConfig {
-  // For web browsers connecting to localhost backend
-  static const String baseUrl = 'http://127.0.0.1:8000';
+  // Override for a phone or a hosted backend:
+  // flutter run --dart-define=API_URL=https://example.com
+  static const String baseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://127.0.0.1:8000');
 
   // Auth endpoints
   static const String register = '/auth/register';
@@ -11,11 +12,16 @@ class ApiConfig {
   static const String submitReport = '/reports/';
   static const String myReports = '/reports/my';
   static const String allReports = '/reports/all';
-  static const String modelsInfo = '/reports/models';
+  static String supportReport(int id) => '/reports/$id/support';
 
   // Analytics
   static const String analytics = '/analytics/';
 
   // Authority
+  static const String workQueue = '/authority/reports';
+  static const String startWork = '/authority/start';
   static const String resolveIssue = '/authority/resolve';
+
+  // Risk map
+  static const String riskMap = '/risk/map';
 }

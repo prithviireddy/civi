@@ -1,34 +1,29 @@
 class AnalyticsSummary {
   final int totalReports;
   final int pendingCount;
+  final int inProgressCount;
   final int resolvedCount;
+  final double? averageResolutionHours;
   final Map<String, int> topAreas;
-  final Map<String, int> topIssuesGlobally;
-  final Map<String, int> timeOfDayDistribution;
+  final Map<String, int> topIssues;
+  final Map<String, int> timeOfDay;
+  final Map<String, int> severity;
+  final List<({DateTime date, int count})> daily;
 
-  AnalyticsSummary({
-    required this.totalReports,
-    required this.pendingCount,
-    required this.resolvedCount,
-    required this.topAreas,
-    required this.topIssuesGlobally,
-    required this.timeOfDayDistribution,
-  });
+  AnalyticsSummary.fromJson(Map<String, dynamic> json)
+      : totalReports = json['total_reports'],
+        pendingCount = json['pending_count'],
+        inProgressCount = json['in_progress_count'],
+        resolvedCount = json['resolved_count'],
+        averageResolutionHours = (json['average_resolution_hours'] as num?)?.toDouble(),
+        topAreas = _counts(json['top_areas']),
+        topIssues = _counts(json['top_issues_globally']),
+        timeOfDay = _counts(json['time_of_day_distribution']),
+        severity = _counts(json['severity_distribution']),
+        daily = (json['daily_reports'] as List)
+            .map((d) => (date: DateTime.parse(d['date']), count: d['count'] as int))
+            .toList();
 
-  factory AnalyticsSummary.fromJson(Map<String, dynamic> json) {
-    return AnalyticsSummary(
-      totalReports: json['total_reports'],
-      pendingCount: json['pending_count'],
-      resolvedCount: json['resolved_count'],
-      topAreas: Map<String, int>.from(
-        (json['top_areas'] as Map).map((k, v) => MapEntry(k.toString(), (v as num).toInt())),
-      ),
-      topIssuesGlobally: Map<String, int>.from(
-        (json['top_issues_globally'] as Map).map((k, v) => MapEntry(k.toString(), (v as num).toInt())),
-      ),
-      timeOfDayDistribution: Map<String, int>.from(
-        (json['time_of_day_distribution'] as Map).map((k, v) => MapEntry(k.toString(), (v as num).toInt())),
-      ),
-    );
-  }
+  static Map<String, int> _counts(Map json) =>
+      json.map((key, value) => MapEntry(key.toString(), (value as num).toInt()));
 }

@@ -32,8 +32,7 @@ class LocationService {
       }
 
       return await Geolocator.getCurrentPosition(
-        timeLimit: const Duration(seconds: 10),
-        forceAndroidLocationManager: true,
+        locationSettings: const LocationSettings(timeLimit: Duration(seconds: 10)),
       );
     } catch (e) {
       return null;

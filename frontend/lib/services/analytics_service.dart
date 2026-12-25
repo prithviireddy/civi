@@ -15,7 +15,7 @@ class AnalyticsService {
     if (response.statusCode == 200) {
       return AnalyticsSummary.fromJson(jsonDecode(response.body));
     } else {
-      throw Exception('Failed to fetch analytics');
+      throw ApiException.from(response.body, 'The overview did not load. Try again.');
     }
   }
 }

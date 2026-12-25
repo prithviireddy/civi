@@ -1,6 +1,9 @@
 # CivicSafe Flutter Frontend
 
-CivicSafe is a comprehensive smart civic issue detection platform. This frontend is built with Flutter and connects to the FastAPI backend. It features role-based dashboards (Citizen, Admin, Authority), image-based reporting with GPS coordinates, and analytics.
+CivicSafe is a comprehensive smart civic issue detection platform. This frontend is built with Flutter and connects to the FastAPI backend. 
+- **Citizens** report a problem with a photo and location, confirm reports others have made, and follow progress.
+- **Authorities** get a work queue sorted by priority, start work, and mark problems as fixed.
+- **Admins** see an overview, every report, and the risk map.
 
 ## Prerequisites
 
@@ -37,6 +40,16 @@ To run this application, you need to have Flutter installed on your system.
 
 5. **Access the Application:**
    Once the build completes, Chrome will automatically open. If not, manually navigate to `http://localhost:8080` in your web browser.
+
+## Using another backend
+
+```bash
+flutter run --dart-define=API_URL=https://your-backend.example.com
+```
+
+## Design
+
+Colours, type and spacing are in `lib/theme/app_theme.dart`. The look comes from Indian roads: highway-sign green, road-paint yellow for the one main action, and kilometre stones whose cap shows severity and whose number is the priority. Severity is always written in words as well as colour.
 
 ## Generating an APK (Android)
 

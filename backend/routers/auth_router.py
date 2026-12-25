@@ -1,8 +1,11 @@
+from hmac import compare_digest
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
+from config import settings
 from database import get_db
 from auth import hash_password, verify_password, create_access_token, get_current_user
 import models, schemas
@@ -12,6 +15,11 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register", response_model=schemas.UserOut, status_code=201)
 async def register(body: schemas.UserRegister, db: AsyncSession = Depends(get_db)):
+    if body.role != models.UserRole.citizen:
+        expected = settings.STAFF_SIGNUP_CODE
+        if not expected or not compare_digest((body.staff_code or "").encode(), expected.encode()):
+            raise HTTPException(status_code=403, detail="That staff code is not valid")
+
     result = await db.execute(select(models.User).where(models.User.email == body.email))
     if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email already registered")

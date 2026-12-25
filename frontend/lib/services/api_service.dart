@@ -4,6 +4,30 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import '../config/api_config.dart';
 
+/// A problem the server explained, safe to show as it is.
+class ApiException implements Exception {
+  ApiException(this.message);
+  final String message;
+
+  factory ApiException.from(String body, String fallback) {
+    try {
+      final detail = jsonDecode(body)['detail'];
+      if (detail is String) return ApiException(detail);
+      if (detail is List && detail.isNotEmpty) return ApiException('Check your details: ${detail.first['msg']}');
+    } catch (_) {
+      // Not JSON; use the fallback.
+    }
+    return ApiException(fallback);
+  }
+
+  @override
+  String toString() => message;
+}
+
+String friendlyError(Object error) => error is ApiException
+    ? error.message
+    : 'CivicSafe could not reach the server. Check your connection and try again.';
+
 class ApiService {
   String? _token;
 

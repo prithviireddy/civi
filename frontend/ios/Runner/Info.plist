@@ -66,5 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>CivicSafe uses the camera to photograph the problem you are reporting.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>CivicSafe lets you attach a photo of the problem you are reporting.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>CivicSafe uses your location to mark where the problem is.</string>
 </dict>
 </plist>

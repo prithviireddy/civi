@@ -5,8 +5,8 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from database import engine, Base, get_db
-from routers import auth_router, detection_router, analytics_router, authority_router
+from database import engine, Base, get_db, add_missing_columns
+from routers import auth_router, detection_router, analytics_router, authority_router, risk_router
 import models
 
 
@@ -14,6 +14,7 @@ import models
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(add_missing_columns)
     yield
 
 
@@ -31,6 +32,7 @@ app.include_router(auth_router.router)
 app.include_router(detection_router.router)
 app.include_router(analytics_router.router)
 app.include_router(authority_router.router)
+app.include_router(risk_router.router)
 
 
 @app.get("/api/images/{image_id}")

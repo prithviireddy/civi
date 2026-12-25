@@ -41,4 +41,21 @@ After the server starts, open:
 - `http://127.0.0.1:8000/docs`
 - `http://127.0.0.1:8000/redoc`
 
-> Note: if the database already exists, adding `image_url` may require a schema migration or recreating the `reports` table. `Base.metadata.create_all` only creates missing tables, it does not alter existing columns.
+## Staff accounts
+Set `STAFF_SIGNUP_CODE` in `.env`. Anyone signing up as an admin or authority must enter it. While it is empty, staff sign-up is off.
+
+## How scores work
+All rules are in `assessment.py` and are calculated when a report is read, so nothing needs updating in the database.
+
+- **Severity (0-100):** the type of problem, how much of the photo it fills, and danger words in the description.
+- **Priority (0-100):** severity (60), other citizens who confirmed it (20), days waiting (12), and other open reports within 500 m (8).
+- **Duplicates:** an open report of the same type within 50 m. The API answers `409` with the matches; the citizen confirms one with `POST /reports/{id}/support`, or resends with `force=true`.
+- **Risk map:** open and past reports combined for each square of about 1 km.
+
+## Tests
+```bash
+uv run pytest
+```
+
+## Database changes
+New tables and missing columns are added when the server starts. New columns are always optional, so existing data is kept.

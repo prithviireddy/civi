@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum, LargeBinary
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum, LargeBinary, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from database import Base
@@ -44,9 +44,13 @@ class Report(Base):
     status       = Column(Enum(IssueStatus), default=IssueStatus.pending, nullable=False)
     resolved_at  = Column(DateTime(timezone=True), nullable=True)
     created_at   = Column(DateTime(timezone=True), server_default=func.now())
+    started_at      = Column(DateTime(timezone=True), nullable=True)  # an authority began work
+    resolution_note = Column(String, nullable=True)
+    image_hash      = Column(String, nullable=True)                   # SHA-256 of the photo
 
     user       = relationship("User", back_populates="reports")
     detections = relationship("Detection", back_populates="report", cascade="all, delete-orphan")
+    supports   = relationship("Support", cascade="all, delete-orphan")
 
 
 class Detection(Base):
@@ -55,8 +59,22 @@ class Detection(Base):
     id         = Column(Integer, primary_key=True, index=True)
     report_id  = Column(Integer, ForeignKey("reports.id"), nullable=False)
     issue_type = Column(String, nullable=False)
+    source     = Column(String, nullable=True)   # "ai" or "citizen"; empty on old rows
+    confidence = Column(Float, nullable=True)    # 0-1, AI only
+    area_ratio = Column(Float, nullable=True)    # share of the photo covered, AI only
 
     report = relationship("Report", back_populates="detections")
+
+
+class Support(Base):
+    """Another citizen confirming an existing report instead of duplicating it."""
+    __tablename__ = "report_supports"
+    __table_args__ = (UniqueConstraint("report_id", "user_id"),)
+
+    id         = Column(Integer, primary_key=True)
+    report_id  = Column(Integer, ForeignKey("reports.id"), nullable=False, index=True)
+    user_id    = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
 class Image(Base):
